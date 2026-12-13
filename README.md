@@ -2,6 +2,15 @@
 
 A full-stack **Event Ticket Booking System** built with **Test-Driven Development (TDD)**, clean layered architecture (SOLID), transactional database integrity, JWT authentication with role-based access control (RBAC), and a responsive React + Tailwind CSS single-page application.
 
+## Live Deployment
+
+- **Frontend (Vercel)**: https://stagepass-event-booking-ivory.vercel.app
+- **Backend API (Render)**: https://stagepass-api-a2sk.onrender.com/api/health
+- **Demo Accounts**:
+  - **Admin**: `admin@eventbook.com` / `Admin@123`
+  - **User**: `user@eventbook.com` / `User@123`
+  *(Note: Render's free tier may take ~30–50 seconds to wake up on the very first request after inactivity.)*
+
 ---
 
 ## Architecture & Tech Stack Rationale
