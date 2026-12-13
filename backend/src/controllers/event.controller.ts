@@ -5,6 +5,7 @@ import {
   searchEventsSchema,
   updateEventSchema,
 } from '../validators/event.validator';
+import { addSeatsSchema } from '../validators/booking.validator';
 
 export class EventController {
   async create(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -50,6 +51,16 @@ export class EventController {
     try {
       await eventService.deleteEvent(String(req.params.id));
       res.status(200).json({ message: 'Event deleted successfully' });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async addSeats(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { seats } = addSeatsSchema.parse(req.body);
+      const event = await eventService.addSeats(String(req.params.id), seats);
+      res.status(200).json(event);
     } catch (err) {
       next(err);
     }
