@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env';
 import { errorHandler } from './middleware/errorHandler';
+import { authRoutes } from './routes/auth.routes';
 
 export function createApp(): Express {
   const app = express();
@@ -19,6 +20,8 @@ export function createApp(): Express {
   app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
   });
+
+  app.use('/api/auth', authRoutes);
 
   app.use(errorHandler);
 
