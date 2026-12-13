@@ -98,4 +98,30 @@ describe('Auth API (/api/auth)', () => {
       expect(res.body.error).toMatch(/invalid/i);
     });
   });
+
+  describe('GET /api/auth/me', () => {
+    it('returns the currently authenticated user profile', async () => {
+      const reg = await request(app).post('/api/auth/register').send({
+        name: 'Clara Oswald',
+        email: 'clara@example.com',
+        password: 'Password123!',
+      });
+
+      const res = await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${reg.body.token}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.user).toMatchObject({
+        name: 'Clara Oswald',
+        email: 'clara@example.com',
+        role: 'USER',
+      });
+    });
+
+    it('rejects unauthenticated requests with 401', async () => {
+      const res = await request(app).get('/api/auth/me');
+      expect(res.status).toBe(401);
+    });
+  });
 });

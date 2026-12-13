@@ -298,5 +298,50 @@ describe('Bookings & Seats API', () => {
       expect(res.status).toBe(400);
       expect(res.body.error).toMatch(/already started|past/i);
     });
+
+    it('returns 404 when cancelling a non-existent booking', async () => {
+      const { token } = await createTestUser({ role: 'USER' });
+
+      const res = await request(app)
+        .post('/api/bookings/non-existent-id/cancel')
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(res.status).toBe(404);
+    });
+
+    it('preserves historical totalPrice even if event ticketPrice changes later', async () => {
+      const { token: userToken } = await createTestUser({ role: 'USER' });
+      const { token: adminToken } = await createTestUser({ role: 'ADMIN' });
+
+      const event = await prisma.event.create({
+        data: {
+          eventCode: 'PRICE-SNAP',
+          name: 'Dynamic Price Concert',
+          venue: 'Arena 9',
+          category: 'concert',
+          dateTime: new Date(futureDate(15)),
+          ticketPrice: 100,
+          seatsAvailable: 50,
+        },
+      });
+
+      await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 2 });
+
+      // Admin raises price to 150
+      await request(app)
+        .put(`/api/events/${event.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ ticketPrice: 150 });
+
+      const bookingsRes = await request(app)
+        .get('/api/bookings/me')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(bookingsRes.status).toBe(200);
+      expect(bookingsRes.body[0].totalPrice).toBe(200);
+    });
   });
 });

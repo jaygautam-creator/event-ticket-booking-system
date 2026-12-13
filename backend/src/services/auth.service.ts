@@ -94,6 +94,14 @@ export class AuthService {
 
     return { user: publicUser, token };
   }
+
+  async getCurrentUser(userId: string): Promise<PublicUser> {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new UnauthorizedError('User no longer exists');
+    }
+    return this.toPublicUser(user);
+  }
 }
 
 export const authService = new AuthService();
