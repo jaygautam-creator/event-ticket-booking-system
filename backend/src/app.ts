@@ -10,10 +10,15 @@ import { bookingRoutes } from './routes/booking.routes';
 export function createApp(): Express {
   const app = express();
 
+  const allowedOrigins = env.corsOrigin
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
   app.use(helmet());
   app.use(
     cors({
-      origin: env.corsOrigin,
+      origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
       credentials: true,
     })
   );
